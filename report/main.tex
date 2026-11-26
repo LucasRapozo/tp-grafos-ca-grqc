@@ -1,0 +1,407 @@
+\documentclass[sigconf]{webmedia}
+
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{placeins}
+
+\AtBeginDocument{%
+  \providecommand\BibTeX{{%
+    \normalfont B\kern-0.5em{\scshape i\kern-0.25em b}\kern-0.8em\TeX}}}
+
+\settopmatter{printacmref=false, printfolios=false}
+
+\setevent{webmedia}
+\proceedingsDetails[MATA53 -- UFBA 2026]{Trabalho Prático de Teoria dos Grafos (MATA53 -- IC/UFBA)}{2026}{Salvador/BA, Brasil}
+\ISSN{}
+
+\begin{document}
+
+\title[Análise da Rede SNAP \texttt{ca-GrQc} (G43)]{Análise Estrutural, Algorítmica e de Redes Complexas da Rede de Colaboração Científica SNAP \texttt{ca-GrQc} (G43)}
+
+\author{Lucas Pereira Rapozo}
+\authornote{Matrícula: 224215942. Disciplina: MATA53 -- Teoria dos Grafos, ministrada pelo Prof.\ Bruno Pereira dos Santos.}
+\email{lucaspereirarapozo@gmail.com}
+\affiliation{%
+  \institution{Departamento de Ciência da Computação -- Instituto de Computação -- Universidade Federal da Bahia (UFBA)}
+  \city{Salvador}
+  \state{BA}
+  \country{Brasil}
+}
+
+\renewcommand{\shortauthors}{Lucas Pereira Rapozo}
+
+\begin{abstract}
+Este trabalho apresenta uma análise estrutural, algorítmica e de redes complexas da rede real de coautoria científica SNAP \texttt{ca-GrQc} (\textbf{G43}), atribuída pela função de matrícula $f(224215942) = 43$ e composta por pesquisadores da área de Relatividade Geral e Cosmologia Quântica do arXiv (1993--2003). O pré-processamento do arquivo bruto ($28.980$ registros direcionados) deduplicou $14.484$ pares bidirecionais e removeu $12$ auto-loops, produzindo o grafo completo simples $G_{\text{full}}$ ($5.242$ vértices, $14.484$ arestas, $355$ componentes conexas e $1$ vértice isolado), do qual se extraiu a maior componente conexa (LCC, com $4.158$ vértices — $79{,}32\%$ — e $13.422$ arestas — $92{,}67\%$) e um subgrafo conexo induzido de $400$ vértices e $931$ arestas via busca em largura (\texttt{seed=42}). Na Parte~I (\texttt{python-igraph}), a LCC apresentou densidade $0{,}001553$, grau médio $6{,}4560$, diâmetro $17$, raio $9$, caminho médio $L = 6{,}0494$, clusterização média $C = 0{,}5569$ e $47.779$ triângulos, além de uma clique completa $K_{44}$ no \textit{43-core} concentrando $27{,}72\%$ dos triângulos da LCC. Na Parte~II, nove algoritmos clássicos em Python puro foram avaliados com intervalos de confiança de 95\% ($Z$ ou \textit{t}-Student): a LCC mostrou-se não Euleriana ($2.230$ vértices ímpares) e dotada de $788$ pontes e $701$ articulações (Tarjan); Prim e Kruskal convergiram tanto sob peso unitário ($4.157$) quanto sob pesos topológicos derivados ($60.626$), e o Bellman-Ford com parada antecipada ($5$ iterações, $1{,}164~\text{ms}$) foi $72{,}89\times$ mais rápido que a versão canônica ($84{,}815~\text{ms}$). Na Parte~III, o cálculo manual contra $30$ redes Erd\H{o}s--Rényi equivalentes confirmou intenso regime \textit{small-world} ($\sigma_{\text{SW}} = 284{,}67$), cauda pesada melhor descrita por lei de potência com \textit{cutoff} exponencial ($R^2 = 0{,}9905$, $\Delta\text{AIC} = 155{,}70$ frente ao ajuste linear puro em $k \ge 3$ com $\hat{\gamma}_{\text{CCDF}} = 3{,}1349$) e vulnerabilidade seletiva sob remoção de $5\%$ ($r = 207$): falhas aleatórias ($T=30$) preservaram $S_{\text{rand}} = 92{,}85\% \pm 0{,}41\%$, ataques por \textit{degree} preservaram $88{,}24\%$ ao atingir cliques redundantes ($K_{44}$ e $K_{35}$), enquanto ataques por \textit{betweenness} exato derrubaram a LCC para $S_{\text{cent}} = 74{,}46\%$ ($334$ componentes e $L_{\text{LCC}} = 9{,}788$).
+\end{abstract}
+
+\keywords{Teoria dos Grafos, Redes Complexas, Colaboração Científica, SNAP ca-GrQc, Small-World, Lei de Potência, Robustez de Redes}
+
+\maketitle
+
+\section{Introdução}
+
+Redes de colaboração científica constituem sistemas complexos paradigmáticos nos quais vínculos sociais e institucionais traduzem-se diretamente em propriedades mensuráveis da teoria dos grafos~\cite{newman2001structure,leskovec2007graph}. Quando pesquisadores publicam artigos em coautoria, a projeção dessas colaborações em um grafo não direcionado permite investigar simultaneamente problemas clássicos — como conectividade, componentes biconexas, árvores geradoras mínimas e caminhos mais curtos — e assinaturas emergentes de redes reais, como o efeito de mundo pequeno (\textit{small-world}), distribuições de grau de cauda pesada e a dicotomia entre tolerância a falhas e fragilidade a ataques direcionados~\cite{watts1998collective,barabasi1999emergence,albert2000error}.
+
+Neste trabalho prático da disciplina MATA53 (Teoria dos Grafos, UFBA), conduz-se uma análise completa e reprodutível (\texttt{seed=42}) sobre a rede oficial atribuída à matrícula do autor: o conjunto \texttt{ca-GrQc} (\textbf{G43}) da coleção \textit{Stanford Network Analysis Project} (SNAP)~\cite{snapnets,leskovec2007graph}. O pipeline metodológico percorre o tratamento dos dados brutos (com preservação do grafo completo e extração da maior componente conexa), a caracterização estrutural exata (Parte~I), a implementação manual e o benchmark estatístico de nove algoritmos clássicos em Python puro (Parte~II), e a avaliação empírica de fenômenos de redes complexas e comparação com modelos teóricos clássicos (Parte~III e item extra). Todos os números, tabelas e gráficos apresentados neste artigo derivam exclusivamente dos resultados registrados em \path{results/metrics/*.json}.
+
+\section{Determinação do Grafo (\texorpdfstring{$f(M)$}{f(M)})}
+
+A escolha do conjunto de dados atribuído a cada estudante segue a função determinística $f(M)$ aplicada ao número de matrícula $M$, mapeando o índice obtido na planilha \texttt{ANALISANDO-\allowbreak SNAP-\allowbreak DATASET} ($G_1$ a $G_{129}$):
+\begin{multline}
+  f(M) = \big((\text{soma dos dígitos de } M) \\
+  \times (\text{últimos 2 dígitos de } M + 1)\big) \bmod 129,
+\end{multline}
+assumindo-se o valor $129$ caso o resto modular seja nulo.
+
+Para a matrícula $M = 224215942$, tem-se o seguinte cômputo:
+\begin{itemize}
+  \item Soma dos dígitos de $M$: $2 + 2 + 4 + 2 + 1 + 5 + 9 + 4 + 2 = 31$;
+  \item Últimos dois dígitos acrescidos de $1$: $42 + 1 = 43$;
+  \item Produto e redução modular: $31 \times 43 = 1.333$, e como $1.333 = 10 \times 129 + 43$, obtém-se:
+  \begin{equation}
+    f(224215942) = (31 \times 43) \bmod 129 = \mathbf{43} \implies \textbf{Grafo G43}.
+  \end{equation}
+\end{itemize}
+Na planilha de referência da disciplina, a entrada \textbf{G43} corresponde exatamente à rede \texttt{ca-GrQc} (\textit{General Relativity and Quantum Cosmology collaboration network}), disponibilizada no repositório SNAP em \url{https://snap.stanford.edu/data/ca-GrQc.html}. Todo o código-fonte, os dados processados, o notebook executável e os artefatos de métricas e figuras estão versionados no repositório público GitHub do projeto:
+\begin{center}
+  \url{https://github.com/lucasrapozo/tp-grafos-ca-grqc}
+\end{center}
+
+\section{Descrição do Grafo Original e Tratamento Realizado}
+
+O conjunto \texttt{ca-GrQc} modela a rede de colaboração científica entre autores que submeteram manuscritos (\textit{e-prints}) à categoria \textit{General Relativity and Quantum Cosmology} (GR-QC) do repositório \textit{arXiv} no período de janeiro de 1993 a abril de 2003 ($124$ meses)~\cite{leskovec2007graph,snapnets}. Cada vértice $v \in V$ representa um pesquisador e cada aresta não direcionada $\{u, v\} \in E$ indica que os autores $u$ e $v$ assinaram pelo menos um trabalho em conjunto. Em virtude dessa construção por projeção unipartida, todo artigo com $k$ coautores induz na rede uma clique completa $K_k$, propriedade estrutural central para compreender a alta clusterização observada nas seções seguintes~\cite{newman2001structure}.
+
+O arquivo bruto (\path{data/raw/CA-GrQc.txt}, $351.704$ bytes, verificado em formato texto puro TSV sem compactação) contém $28.984$ linhas totais: $4$ linhas de cabeçalho iniciadas por \texttt{\#} (informando \texttt{\# Nodes: 5242 Edges: 28980}) e $28.980$ linhas de arcos direcionados sobre identificadores originais não contíguos no intervalo $[13, 26.196]$. No script \path{src/01_preprocess.py}, executaram-se cinco etapas determinísticas:
+\begin{enumerate}
+  \item \textbf{Verificação e remoção de auto-loops:} foram identificados e removidos exatamente $12$ auto-loops ($u = v$), correspondentes aos identificadores originais \texttt{13}, \texttt{1343}, \texttt{4442}, \texttt{4685}, \texttt{6648}, \texttt{11318}, \texttt{11372}, \texttt{12295}, \texttt{14840}, \texttt{16703}, \texttt{18314} e \texttt{25777};
+  \item \textbf{Deduplicação para grafo simples não direcionado:} após constatar $0$ duplicatas direcionadas exatas $(u, v)$, cada par simétrico $(u, v)$ e $(v, u)$ foi colapsado em uma única aresta $\{u, v\}$, deduplicando $14.484$ pares reversos e restando exatamente $14.484$ arestas simples ($28.980 - 12 - 14.484$);
+  \item \textbf{Preservação do grafo completo ($G_{\text{full}}$):} todos os $5.242$ vértices originais foram reindexados contiguamente para $0 \dots 5.241$ em ordem crescente de ID original, gravando \path{data/processed/graph_full.csv} ($5.242$ vértices, $14.484$ arestas, $355$ componentes conexas);
+  \item \textbf{Extração da Maior Componente Conexa (LCC):} isolou-se a maior componente conexa ($4.158$ vértices — $79{,}32\%$ do total — e $13.422$ arestas simples — $92{,}67\%$ do total), reindexada para $0 \dots 4.157$ em \path{data/processed/graph_lcc.csv};
+  \item \textbf{Amostragem do subgrafo reduzido (\texttt{sub400}):} por busca em largura (BFS) determinística com vizinhos em ordem crescente a partir do vértice inicial sorteado com \texttt{seed=42} (ID LCC $912$, ID original $5.547$), induziram-se todas as arestas entre os $400$ primeiros vértices visitados ($931$ arestas simples, reindexados para $0 \dots 399$ com origem mapeada no ID $80$), salvando \path{data/processed/graph_sub400.csv} e o dicionário completo de rastreabilidade em \path{data/processed/node_mappings.json}.
+\end{enumerate}
+
+\textbf{Reconciliação entre $14.484$ e $14.496$ arestas:} o portal oficial do SNAP informa $14.496$ arestas no grafo completo não direcionado (e $13.428$ na maior componente fraca/conexa) porque contabiliza cada um dos $12$ auto-loops como uma aresta não direcionada — dos quais $6$ pertencem a vértices da LCC (\texttt{1343}, \texttt{4442}, \texttt{11318}, \texttt{11372}, \texttt{18314} e \texttt{25777}). Ao remover explicitamente os auto-loops para satisfazer a definição estrita de grafo simples $G = (V, E)$, obtêm-se exatamente $14.496 - 12 = \mathbf{14.484}$ arestas em $G_{\text{full}}$ e $13.428 - 6 = \mathbf{13.422}$ arestas na LCC. Como consequência direta dessa limpeza, o autor de identificador original \textbf{$12295$} — cuja única ocorrência no arquivo bruto era um auto-loop — passa a apresentar grau zero após a simplificação, constituindo o único vértice isolado de $G_{\text{full}}$.
+
+\begin{table*}
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{3.5pt}
+  \caption{Resumo quantitativo do arquivo bruto \texttt{CA-GrQc.txt} e dos três grafos gerados no pré-processamento (\texttt{seed=42}).}
+  \label{tab:preprocess}
+  \begin{tabular}{llrrrrrrr}
+    \toprule
+    Estágio / Artefato & Escopo e tratamento aplicado & $|V|$ & $|E|$ & Auto-loops & Comp. & Grau mín./máx. & $\langle k \rangle$ & Densidade \\
+    \midrule
+    Bruto (\texttt{CA-GrQc.txt}) & Arcos direcionados TSV ($28.980$ linhas) & 5.242 & 28.980 & 12 & --- & --- & --- & --- \\
+    Grafo Completo ($G_{\text{full}}$) & Simples não direcionado ($0\dots 5.241$) & 5.242 & 14.484 & 0 & 355 & 0 / 81 & 5,5261 & 0,001054 \\
+    Maior Componente (\texttt{graph\_lcc}) & Conexo ($79{,}32\%$ $V$, $92{,}67\%$ $E$) & 4.158 & 13.422 & 0 & 1 & 1 / 81 & 6,4560 & 0,001553 \\
+    Subgrafo (\texttt{graph\_sub400}) & Induzido via BFS (\texttt{seed=42}, orig.\ 5.547) & 400 & 931 & 0 & 1 & 1 / 30 & 4,6550 & 0,011667 \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+A Tabela~\ref{tab:preprocess} evidencia o impacto quantitativo de cada etapa do tratamento. A extração da LCC retém $79{,}32\%$ dos autores e $92{,}67\%$ das coautorias simples, elevando o grau médio de $5{,}5261$ para $6{,}4560$ porque os $1.084$ pesquisadores externos à LCC pertencem a pequenas componentes de baixíssimo grau médio ($\approx 1{,}96$). Por sua vez, o subgrafo conexo reduzido \texttt{graph\_sub400.csv} ($400$ vértices e $931$ arestas, grau médio $4{,}6550$ e mediana $3{,}0$) apresenta densidade $7{,}5\times$ superior à da LCC ($0{,}011667$ contra $0{,}001553$), propriedade característica da vizinhança local induzida por busca em largura e adequada para viabilizar o cálculo cúbico exato de todos os pares no algoritmo de Floyd-Warshall.
+
+\begin{table*}
+  \centering
+  \footnotesize
+  \caption{Distribuição exata dos tamanhos das $355$ componentes conexas do grafo completo tratado $G_{\text{full}}$ ($5.242$ vértices).}
+  \label{tab:comp-sizes}
+  \begin{tabular}{lrrrrrrrrrrrrr}
+    \toprule
+    Tamanho da componente ($|V_c|$) & 4.158 & 14 & 12 & 10 & 9 & 8 & 7 & 6 & 5 & 4 & 3 & 2 & 1 \\
+    \midrule
+    Quantidade de componentes & 1 & 1 & 1 & 1 & 2 & 6 & 8 & 12 & 17 & 30 & 98 & 177 & 1 \\
+    Total de vértices somados & 4.158 & 14 & 12 & 10 & 18 & 48 & 56 & 72 & 85 & 120 & 294 & 354 & 1 \\
+    Participação em $G_{\text{full}}$ (\%) & 79,32 & 0,27 & 0,23 & 0,19 & 0,34 & 0,92 & 1,07 & 1,37 & 1,62 & 2,29 & 5,61 & 6,75 & 0,02 \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+O exame da Tabela~\ref{tab:comp-sizes} revela uma transição nítida entre a componente gigante e a periferia desconexa: enquanto a LCC aglutina $4.158$ pesquisadores ($79{,}32\%$), a segunda maior componente possui apenas $14$ autores ($0{,}27\%$), seguida de componentes de tamanhos $12$ e $10$. Somadas, as $354$ componentes menores abrigam $1.084$ autores ($20{,}68\%$) e $1.062$ arestas ($7{,}33\%$), com forte predominância de pares isolados ($177$ díades, $6{,}75\%$ dos autores) e trios isolados ($98$ tríades, $5{,}61\%$), que juntos respondem por $77{,}46\%$ de todas as componentes da rede e refletem grupos pontuais que publicaram um único trabalho conjunto sem conectar-se ao restante da comunidade GR-QC.
+
+\section{Metodologia}
+
+Todo o processamento foi conduzido em Python~3.12 dentro de ambiente virtual dedicado no WSL (\texttt{.venv}), fixando \texttt{SEED = 42} em \texttt{random} e \texttt{numpy} e registrando todas as saídas numéricas em \path{results/metrics/*.json}. As definições metodológicas de cada parte são detalhadas a seguir:
+
+\begin{itemize}
+  \item \textbf{Parte~I (\texttt{src/02\_structural.py}):} análise estrutural exata executada tanto em $G_{\text{full}}$ quanto na LCC por meio da biblioteca em C \textit{python-igraph}~1.0.0~\cite{csardi2006igraph}, evitando alocação de matrizes densas $O(|V|^2)$. Para o coeficiente de clusterização médio, adotou-se a convenção padrão de Watts--Strogatz (\texttt{mode='zero'}, atribuindo $C_i = 0$ aos vértices de grau $k_i < 2$), complementada pela média condicional apenas sobre nós com $k_i \ge 2$ (\texttt{mode='nan'}), pela transitividade global (razão entre triângulos fechados e triplas conectadas) e pela decomposição em camadas \textit{k-core}. A visualização (\texttt{NetworkX}~\cite{hagberg2008exploring}, \texttt{spring\_layout} determinístico) compara lado a lado as \textit{ego-networks} de raio~1 do vértice de maior grau e do vértice de maior centralidade de intermediação.
+  \item \textbf{Parte~II (\texttt{src/03\_algorithms.py}):} implementação manual em Python puro sobre listas de adjacência de BFS, DFS iterativa, verificação de Eulerianidade, Dijkstra com fila de prioridades (\textit{heap} binário, $w=1$), Bellman-Ford ($w=1$), Floyd-Warshall em matriz densa, Tarjan iterativo~\cite{tarjan1972depth}, Prim e Kruskal (com \textit{Union-Find} por compressão de caminho e união por \textit{rank}, embaralhando previamente as arestas com \texttt{seed=42} para exercitar a ordenação $O(|E|\log|E|)$)~\cite{cormen2009introduction}. Cada algoritmo executou $1$ rodada de aquecimento (\textit{warm-up}) descartada e foi cronometrado via \texttt{time.perf\_counter()} por $n = 30$ repetições independentes (intervalo de confiança de 95\% pela distribuição Normal, $Z = 1{,}96$), com exceção do Floyd-Warshall sobre \texttt{sub400}, fixado em $n = 10$ repetições (IC~95\% pela distribuição \textit{t}-Student com $gl = 9$ e $t_{\text{crit}} = 2{,}262$) em razão do custo cúbico de $\approx 1{,}93~\text{s}$ por execução. Todas as implementações passaram por $11$ testes internos de sanidade com validação cruzada. Em especial, modelou-se o algoritmo de Tarjan na variante para grafos não direcionados (detecção de pontes e pontos de articulação via \texttt{disc}/\texttt{low}), visto que um grafo simples conexo visto como dígrafo simétrico possui trivialmente uma única componente fortemente conexa; adicionalmente, os algoritmos de árvore geradora mínima (Prim e Kruskal) foram validados de forma cruzada tanto sob pesos unitários ($w = 1$) quanto sob pesos topológicos derivados $w(u, v) = \deg_{\text{LCC}}(u) + \deg_{\text{LCC}}(v)$.
+  \item \textbf{Parte~III (\texttt{src/04\_advanced.py}):}
+  \begin{enumerate}
+    \item \textit{Small-World manual:} sem utilizar funções prontas como \texttt{nx.sigma} ou \texttt{nx.omega}, compararam-se diretamente $L(G)$ e $C(G)$ da LCC real com a média de $M = 30$ grafos aleatórios Erd\H{o}s--Rényi equivalentes $G(n, m)$ com $n = 4.158$ vértices e $m = 13.422$ arestas ($\langle k \rangle = 6{,}4560$), obtendo $\lambda = L(G)/\bar{L}_{\text{random}}$, $\gamma_{\text{SW}} = C(G)/\bar{C}_{\text{random}}$ e $\sigma_{\text{SW}} = \gamma_{\text{SW}} / \lambda$~\cite{humphries2008network}. Como todas as $30$ realizações aleatórias apresentaram entre $1$ e $12$ vértices isolados (menor LCC com $4.146$ nós), computou-se $L_{\text{random}}$ sobre a LCC de cada réplica e $C_{\text{random}}$ sobre todos os $n$ vértices (\texttt{mode='zero'});
+    \item \textit{Lei de potência e cutoff exponencial:} realizou-se regressão linear em escala log--log sobre a função de distribuição acumulada complementar (CCDF, $\log_{10} P(K \ge k) = a + b\log_{10} k$, donde $\hat{\gamma}_{\text{CCDF}} = 1 - b$) nos cortes $k_{\min} \in \{1, 3, 5, 10, 15\}$, acompanhada do estimador discreto de máxima verossimilhança (MLE)~\cite{clauset2009power} e do ajuste concorrente com corte exponencial ($\log_{10} P(K \ge k) = a + b\log_{10} k + c k$) avaliado pelo critério de Akaike (AIC);
+    \item \textit{Métricas e denominadores da robustez:} partindo da LCC intacta ($n = 4.158$), removeram-se $r = \lfloor 0{,}05 \times n \rfloor = 207$ vértices (restando $n - r = 3.951$ vértices no grafo residual $G'$) em $T = 30$ repetições aleatórias independentes (\texttt{seed=42}) e em dois ataques direcionados por ranking fixo pré-calculado (\textit{degree} e \textit{betweenness} exato). As quatro métricas obrigatórias são definidas formalmente por:
+    \begin{equation}
+      S = \frac{|V_{\text{LCC}}'|}{n}, \qquad
+      f_{\text{iso}} = \frac{|\{v \in V' : \deg_{G'}(v) = 0\}|}{n - r},
+    \end{equation}
+    isto é, a \textbf{Métrica~A} ($S$) normaliza a maior componente sobrevivente pelo tamanho original $n = 4.158$ (impondo um teto teórico pós-remoção de $(n - r)/n = 3.951 / 4.158 = 95{,}02\%$), a \textbf{Métrica~B} conta as componentes conexas entre os $n - r = 3.951$ nós remanescentes, a \textbf{Métrica~C} calcula o caminho médio $L_{\text{LCC}}'$ na maior componente sobrevivente e a \textbf{Métrica~D} ($f_{\text{iso}}$) normaliza a contagem de vértices que ficaram isolados pelos $n - r = 3.951$ vértices remanescentes;
+    \item \textit{Modelos clássicos (Extra):} comparação da LCC real contra \textit{ensembles} sintéticos de mesmo porte ($n = 4.158$) gerados nos modelos Erd\H{o}s--Rényi ($M = 30$)~\cite{erdos1959random}, Barabási--Albert ($m = 3$, $M = 10$)~\cite{barabasi1999emergence} e Watts--Strogatz ($\text{nei} = 3, p = 0{,}05$, $M = 10$)~\cite{watts1998collective}.
+  \end{enumerate}
+\end{itemize}
+
+\section{Resultados — Parte I: Análise Estrutural}
+
+A Tabela~\ref{tab:part1-metrics} consolida todas as métricas estruturais exatas obtidas tanto no grafo completo tratado $G_{\text{full}}$ quanto na maior componente conexa (LCC), acompanhadas do respectivo status de cômputo. Todas as medidas aplicáveis foram computadas integralmente sem aproximações; as métricas geodésicas ($D$, $R$ e $L$) constam como não computadas em $G_{\text{full}}$ exclusivamente pela existência de $355$ componentes desconexas (distância infinita entre componentes distintas), sendo computadas com exatidão sobre a LCC.
+
+\begin{table*}
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{3.2pt}
+  \caption{Métricas estruturais exatas de \texttt{ca-GrQc} em $G_{\text{full}}$ e na LCC, com tabela de status metodológico da Parte~I.}
+  \label{tab:part1-metrics}
+  \begin{tabular}{lllcl}
+    \toprule
+    Métrica / Medida & Grafo Completo ($G_{\text{full}}$) & Maior Componente (LCC) & Status & Método / Observação \\
+    \midrule
+    Número de vértices ($|V|$) & 5.242 & 4.158 ($79{,}32\%$) & Computado & \texttt{igraph.vcount()} após limpeza \\
+    Número de arestas ($|E|$) & 14.484 & 13.422 ($92{,}67\%$) & Computado & \texttt{igraph.ecount()} ($12$ auto-loops remov.) \\
+    Densidade & 0,001054 & 0,001553 & Computado & Razão exata $2|E| / (|V|(|V|-1))$ \\
+    Grau mín. / med. / médio / máx. & 0 / 3,0 / 5,5261 / 81 & 1 / 3,0 / 6,4560 / 81 & Computado & DP: $7{,}9177$ ($G_{\text{full}}$) vs.\ $8{,}6259$ (LCC) \\
+    Nós isolados ($k=0$) e folhas ($k=1$) & $1$ isolado; $1.197$ folhas ($22{,}83\%$) & $0$ isolados; $675$ folhas ($16{,}23\%$) & Computado & Único isolado em $G_{\text{full}}$: ID orig.\ $12295$ \\
+    Distribuição e percentis de graus & $66$ distintos ($p_{95}=20, p_{99}=42$) & $65$ distintos ($p_{95}=23, p_{99}=45$) & Computado & Quartis na LCC: $p_{25}=2$, $p_{50}=3$, $p_{75}=7$ \\
+    Componentes conexas & $355$ (top 3: $4.158, 14, 12$) & $1$ ($4.158$ vértices) & Computado & $1.084$ nós em $354$ componentes menores \\
+    Diâmetro / Raio & Não computado ($\infty$ se desconexo) & $17$ / $9$ & Computado (LCC) & Excentricidade média $= 11{,}6751$; centro $= 13$, perif.\ $= 8$ \\
+    Comprimento médio dos caminhos ($L$) & Não computado ($\infty$ entre comp.) & $6{,}049380$ & Computado (LCC) & Média exata dos $8.642.403$ pares da LCC \\
+    Clusterização média ($C$, \texttt{zero}) & $0{,}529636$ (\texttt{nan}: $0{,}686536$) & $0{,}556878$ (\texttt{nan}: $0{,}664800$) & Computado & \texttt{transitivity\_avglocal\_undirected()} \\
+    Transitividade global / Triângulos & $0{,}629842$ / $48.260$ & $0{,}628894$ / $47.779$ ($99{,}00\%$) & Computado & $481$ triângulos nas $354$ comp.\ externas \\
+    Núcleo máximo (\textit{43-core} na LCC) & --- & $k_{\max} = 43$ ($44$ V, $946$ E, dens.\ $1{,}0$) & Computado (LCC) & Clique $K_{44}$: $13.244$ triângulos ($27{,}72\%$ da LCC) \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+Os números da Tabela~\ref{tab:part1-metrics} destacam uma assinatura geométrica típica de redes de coautoria científica~\cite{newman2001structure}: embora globalmente esparsa ($\text{densidade} = 0{,}001553$ na LCC), a rede exibe altíssima coesão local, com coeficiente de clusterização médio $C = 0{,}5569$ (\texttt{mode='zero'}) — elevando-se para $0{,}6648$ quando excluídos os $675$ autores de grau $1$ —, transitividade global de $0{,}6289$ e $47.779$ triângulos concentrados na LCC ($99{,}00\%$ do total de $48.260$). A decomposição em \textit{k-cores} evidencia o papel estrutural das colaborações massivas: o núcleo máximo ($k_{\max} = 43$) forma uma \textbf{clique completa exata $K_{44}$} ($44$ vértices, $946$ arestas e densidade $1{,}0000$, grau médio interno $43{,}0$ e grau médio global $54{,}23$), que sozinha concentra $13.244$ triângulos ($27{,}72\%$ de todos os triângulos da LCC) em apenas $1{,}06\%$ dos autores, acompanhada de um núcleo secundário também completo em $k = 34$ ($K_{35}$, $35$ vértices e $595$ arestas, densidade $1{,}0000$).
+
+\begin{figure*}
+  \centering
+  \includegraphics[width=0.92\textwidth]{../results/figures/part1_degree_dist.pdf}
+  \caption{Distribuição empírica de graus da LCC de \texttt{ca-GrQc} ($4.158$ vértices): (a)~histograma em escala linear com mediana ($3{,}0$) e média ($6{,}46$); (b)~distribuição de probabilidade $P(k)$ em escala log--log destacando os picos discretos de cliques multi-autores e $k_{\max} = 81$.}
+  \label{fig:part1-degree}
+  \Description{Figura de dois painéis da distribuição de graus na LCC. À esquerda, o histograma linear mostra concentração massiva em graus baixos, com mediana 3,0 e média 6,46. À direita, P(k) em escala log-log destaca o pico inicial em k=1 (675 autores), picos anômalos em k=23 (44 nós), k=34 (37 nós), k=42 (19 nós) e k=45 (13 nós), além do grau máximo k=81.}
+\end{figure*}
+
+A Figura~\ref{fig:part1-degree} ilustra a forte assimetria da conectividade entre autores na LCC: enquanto metade dos pesquisadores colaborou com no máximo $3$ colegas ($p_{50} = 3$, sendo $675$ autores com grau $1$ e $789$ com grau $2$) e $95\%$ possuem grau até $23$, a média atinge $6{,}46$ e a cauda estende-se até $k_{\max} = 81$ (vértice LCC $3.347$, ID original $21012$). No painel log--log à direita, a queda não é estritamente monotônica: saltos abruptos aparecem exatamente em $k = 23$ ($44$ autores), $k = 34$ ($37$ autores), $k = 42$ ($19$ autores) e $k = 45$ ($13$ autores), marcas diretas de publicações com dezenas de coautores em consórcios experimentais e observacionais de gravitação e cosmologia.
+
+\begin{figure*}
+  \centering
+  \includegraphics[width=0.94\textwidth]{../results/figures/graph_viz.pdf}
+  \caption{Comparação estrutural entre duas \textit{ego-networks} de raio~1 na LCC de \texttt{ca-GrQc}: (a)~maior \textit{hub} de grau (LCC~$3.347$, ID orig.~$21012$, $k = 81$, \textit{43-core}, $82$ vértices, $1.260$ arestas, densidade $= 0{,}3794$); (b)~maior \textit{broker} de intermediação (LCC~$2.128$, ID orig.~$13801$, $k = 45$, \textit{5-core}, $46$ vértices, $102$ arestas, densidade $= 0{,}0986$).}
+  \label{fig:graph-viz}
+  \Description{Visualização lado a lado de duas ego-networks de raio 1. No painel (a), o vértice 3347 de grau 81 está cercado por um bloco muito denso de 43-core e um subgrupo periférico formando apenas 2 comunidades Louvain e densidade 0,3794. No painel (b), o vértice 2128 de grau 45 e betweenness 508.435,35 interliga cinco comunidades distintas esparsamente conectadas entre si, com densidade 0,0986.}
+\end{figure*}
+
+Para evitar o emaranhado visual de $4.158$ nós e capturar a diferença estrutural entre conectividade local e intermediação global, a Figura~\ref{fig:graph-viz} confronta duas \textit{ego-networks} complementares. No painel~(a), o pesquisador de maior grau ($3.347$, $k = 81$) pertence ao \textit{43-core} e está imerso na clique completa $K_{44}$: sua vizinhança possui densidade elevadíssima ($0{,}3794$, $1.260$ arestas internas), organiza-se em apenas $2$ comunidades Louvain e confere-lhe $\text{betweenness} = 159.960{,}87$. Já no painel~(b), o pesquisador $2.128$ (ID original $13801$, \textit{5-core}) possui quase metade das conexões ($k = 45$) e uma vizinhança $3{,}85\times$ mais esparsa ($\text{densidade} = 0{,}0986$, $102$ arestas), mas atinge centralidade de intermediação de $\mathbf{508.435{,}35}$ — \textbf{$3{,}18\times$ maior} — por costurar $5$ grupos científicos distintos com poucas ligações diretas entre si.
+
+\section{Resultados — Parte II: Algoritmos e Benchmarks}
+
+Os nove algoritmos implementados manualmente em Python puro foram avaliados sobre listas de adjacência com origens fixas em $s = 3.347$ na LCC (ID original $21012$, maior grau) e $s = 80$ no \texttt{sub400} (ID original $5.547$, semente BFS). Todos os $11$ testes internos de sanidade e verificação cruzada foram aprovados, garantindo igualdade exata das distâncias mínimas entre BFS e Dijkstra na LCC, entre BFS, Bellman-Ford canônico/\textit{early-stop} e Floyd-Warshall no \texttt{sub400}, bem como equivalência das árvores geradoras de Prim e Kruskal sob dois regimes de pesos. A Tabela~\ref{tab:part2-benchmarks} apresenta o resumo estatístico completo.
+
+\begin{table*}
+  \centering
+  \footnotesize
+  \caption{Benchmarks estatísticos (média, desvio padrão e IC 95\%) e resultados funcionais dos nove algoritmos da Parte~II em Python puro.}
+  \label{tab:part2-benchmarks}
+  \begin{tabular}{lllrcrrcl}
+    \toprule
+    Algoritmo & Subgrafo & Complexidade teórica & $n$ & IC & Média (ms) & DP (ms) & IC 95\% (ms) & Status / Resultado principal \\
+    \midrule
+    BFS & LCC & $O(|V| + |E|)$ & 30 & $Z$ & 2,343 & 0,900 & [2,021; 2,665] & Computado ($4.158$ alc., dist.\ máx.\ $10$) \\
+    Eulerianidade & LCC & $O(|V| + |E|)$ & 30 & $Z$ & 3,797 & 1,502 & [3,260; 4,335] & Computado (Não Euleriano, $2.230$ ímp.) \\
+    DFS iterativa & LCC & $O(|V| + |E|)$ & 30 & $Z$ & 5,703 & 2,076 & [4,960; 6,445] & Computado ($4.158$ visitados) \\
+    Dijkstra ($w=1$) & LCC & $O((|V|+|E|)\log |V|)$ & 30 & $Z$ & 8,753 & 5,574 & [6,758; 10,748] & Computado ($100\%$ idêntico ao BFS) \\
+    Tarjan (Pontes/Artic.) & LCC & $O(|V| + |E|)$ & 30 & $Z$ & 10,224 & 2,290 & [9,405; 11,043] & Computado ($788$ pontes; $701$ artic.) \\
+    Kruskal (AGM) & LCC & $O(|E| \log |E|)$ & 30 & $Z$ & 11,858 & 1,568 & [11,297; 12,419] & Computado ($4.157$ arestas, peso $4.157$) \\
+    Prim (AGM) & LCC & $O((|V|+|E|)\log |V|)$ & 30 & $Z$ & 16,850 & 2,415 & [15,986; 17,715] & Computado ($4.157$ arestas, peso $4.157$) \\
+    Bellman-Ford ($w=1$) & \texttt{sub400} & $O(|V| \cdot |E|)$ & 30 & $Z$ & 84,815 & 17,643 & [78,502; 91,129] & Computado ($399$ it., $0$ ciclos neg.) \\
+    Floyd-Warshall ($w=1$) & \texttt{sub400} & $O(|V|^3)$ & 10 & $t$ & 1.929,578 & 290,083 & [1.722,065; 2.137,090] & Computado (diâm.\ $7$, $L_{\text{sub}}=4{,}5725$) \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+A análise funcional da Tabela~\ref{tab:part2-benchmarks} traz achados relevantes sobre a topologia da LCC e o comportamento dos algoritmos:
+\begin{itemize}
+  \item \textbf{Eulerianidade:} o grafo é estritamente \textbf{não Euleriano} (nem semi-Euleriano), pois $2.230$ vértices ($53{,}63\%$) possuem grau ímpar contra $1.928$ de grau par;
+  \item \textbf{Modelagem e achados de Tarjan:} como toda a LCC é conexa e não direcionada, convertê-la em um dígrafo simétrico produziria trivialmente uma única componente fortemente conexa (SCC) abrangendo os $4.158$ nós. Por essa razão, justificou-se a adoção da variante linear de Tarjan~\cite{tarjan1972depth} para \textbf{biconectividade em grafos não direcionados}, identificando exatamente \textbf{$788$ pontes} ($5{,}87\%$ das arestas) e \textbf{$701$ pontos de articulação} ($16{,}86\%$ dos autores) — proporção expressiva de gargalos que desconectam subgrupos científicos caso sejam removidos;
+  \item \textbf{Validação cruzada de Prim e Kruskal (AGM):} sob pesos unitários ($w = 1$), ambos geraram árvores geradoras de $|V|-1 = 4.157$ arestas e peso total $4.157$ (com Kruskal embaralhado previamente com \texttt{seed=42} em $11{,}858~\text{ms}$ superando Prim com \textit{heap} em $16{,}850~\text{ms}$ pela razão $|E|/|V| \approx 3{,}23$ reduzida). Adicionalmente, para eliminar a degenerescência de custos iguais e validar rigorosamente os algoritmos, testou-se uma função de peso topológico derivado $w(u, v) = \deg_{\text{LCC}}(u) + \deg_{\text{LCC}}(v)$: tanto Prim quanto Kruskal convergiram ao mesmo peso mínimo exato de \textbf{$60.626$} ($4.157$ arestas);
+  \item \textbf{Bellman-Ford ($w = 1$) canônico vs.\ \textit{early-stop}:} por ausência de pesos negativos em \texttt{ca-GrQc}, sua execução tem propósito comparativo de complexidade no \texttt{sub400}. A execução canônica completa ($399$ iterações sobre $1.862$ arcos direcionados) consumiu $84{,}815 \pm 6{,}313~\text{ms}$, ao passo que a medição complementar com parada antecipada convergiu em apenas $5$ iterações (igual à distância máxima a partir da origem $80$), levando $1{,}164 \pm 0{,}197~\text{ms}$ (DP $0{,}552~\text{ms}$, IC~95\% $[0{,}966; 1{,}361]$, $n = 30, Z$) — aceleração de \textbf{$72{,}89\times$};
+  \item \textbf{Floyd-Warshall em $n = 10$ (\textit{t}-Student):} a execução sobre o \texttt{sub400} ($400^3 = 6{,}4 \times 10^7$ operações, $79.800$ pares distintos, diâmetro $7$ e caminho médio $4{,}5725$) levou $1{,}930 \pm 0{,}208~\text{s}$ ($gl = 9, t_{\text{crit}} = 2{,}262$), justificando tanto $n = 10$ quanto a restrição ao subgrafo: na LCC completa seriam necessárias $4.158^3 \approx 7{,}19 \times 10^{10}$ operações ($1.123\times$ mais trabalho) e uma matriz densa com $17{,}29$ milhões de entradas.
+\end{itemize}
+
+\begin{figure*}
+  \centering
+  \includegraphics[width=0.90\textwidth]{../results/figures/part2_times.pdf}
+  \caption{Tempos médios de execução em escala logarítmica (com barras de erro representando o IC 95\%) para os nove algoritmos da Parte~II em Python puro.}
+  \label{fig:part2-times}
+  \Description{Gráfico de barras horizontais em escala logarítmica dos tempos médios de execução. No topo em laranja aparecem Floyd-Warshall (1929,58 ms) e Bellman-Ford canônico (84,82 ms) no subgrafo 400; abaixo em azul estão os sete algoritmos na LCC completa, desde Prim (16,85 ms) até BFS (2,34 ms).}
+\end{figure*}
+
+A Figura~\ref{fig:part2-times} confirma a separação por ordens de grandeza ditada pela teoria da complexidade assintótica: os algoritmos lineares $O(|V|+|E|)$ na LCC situam-se entre $2{,}34~\text{ms}$ (BFS) e $10{,}22~\text{ms}$ (Tarjan iterativo, penalizado pela manutenção explícita de pilhas e vetores \texttt{disc}/\texttt{low}), os $O(|E|\log|E|)$ e $O((|V|+|E|)\log|V|)$ ocupam a faixa de $8{,}75~\text{ms}$ (Dijkstra) a $16{,}85~\text{ms}$ (Prim), enquanto $O(|V|\cdot|E|)$ ($84{,}82~\text{ms}$) e $O(|V|^3)$ ($1.929{,}58~\text{ms}$), mesmo em um subgrafo com $10{,}4\times$ menos vértices e $14{,}4\times$ menos arestas, são uma a três ordens de grandeza mais custosos.
+
+\section{Resultados — Parte III: Redes Complexas}
+
+\subsection{Questão 1: Propriedade \textit{Small-World}}
+
+Implementando manualmente a comparação entre a LCC real ($n = 4.158, m = 13.422, \langle k \rangle = 6{,}4560$) e $M = 30$ realizações Erd\H{o}s--Rényi equivalentes $G(4.158, 13.422)$, obtiveram-se os indicadores consolidados na Tabela~\ref{tab:part3-sw}. Como todas as $30$ réplicas aleatórias esparsas produziram entre $1$ e $12$ nós isolados (menor LCC de $4.146 / 4.158$), computou-se $L_{\text{random}}$ na LCC de cada réplica e $C_{\text{random}}$ sobre os $n$ vértices (\texttt{mode='zero'}).
+
+\begin{table}
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \caption{Comparação manual de \textit{Small-World} da LCC de \texttt{ca-GrQc} contra $M=30$ redes ER equivalentes.}
+  \label{tab:part3-sw}
+  \begin{tabular}{lccc}
+    \toprule
+    Métrica & Rede Real ($G$) & Média ER ($M=30$) & Razão ($G/\text{ER}$) \\
+    \midrule
+    Caminho médio ($L$) & 6,0494 & $4{,}6789 \pm 0{,}0035$ & $\lambda = 1{,}293$ \\
+    Clusterização média ($C$) & 0,5569 & $0{,}00151 \pm 0{,}00026$ & $\gamma_{\text{SW}} = 368{,}06$ \\
+    Transitividade global & 0,6289 & $0{,}00154 \pm 0{,}00023$ & $408{,}27$ \\
+    \midrule
+    \multicolumn{4}{l}{Coeficiente manual de \textit{small-worldness}~\cite{humphries2008network}: $\sigma_{\text{SW}} = \gamma_{\text{SW}} / \lambda = \mathbf{284{,}67}$} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Conforme a Tabela~\ref{tab:part3-sw}, o comprimento médio dos caminhos na rede real ($L(G) = 6{,}0494$) mantém-se próximo ao das redes aleatórias ($L_{\text{random}} = 4{,}6789$, IC~95\% $[4{,}6776; 4{,}6802]$; estimativa analítica $\ln n / \ln\langle k \rangle = 4{,}4680$), produzindo razão $\lambda = 1{,}293$, enquanto o coeficiente de clusterização médio ($C(G) = 0{,}5569$) é \textbf{$368{,}06\times$} superior ao acaso ($C_{\text{random}} = 0{,}00151$, IC~95\% $[0{,}00142; 0{,}00161]$; analítico $\langle k \rangle / n = 0{,}00155$). O coeficiente resultante $\sigma_{\text{SW}} = \mathbf{284{,}67} \gg 1$ atesta regime \textit{small-world} extremo~\cite{watts1998collective,humphries2008network}.
+
+Esse comportamento faz pleno sentido para uma rede de coautoria em Relatividade Geral e Cosmologia Quântica: grupos locais de pesquisa, orientadores com discentes e consórcios de artigos formam cliques altamente fechadas (elevando $C$ a $0{,}5569$ e gerando $47.779$ triângulos na LCC), ao passo que pesquisadores visitantes, coautorias interinstitucionais e publicações transdisciplinares operam como atalhos de longo alcance capazes de conectar quase quaisquer dois cientistas da subárea em cerca de $6$ passos~\cite{newman2001structure}. A implicação prática imediata é a \textbf{disseminação extremamente rápida de ideias científicas, técnicas matemáticas e resultados do arXiv} entre comunidades locais fortemente agrupadas e especializadas, sem perda de coesão interna nos grupos de trabalho.
+
+\subsection{Questão 2: Distribuição de Graus e Lei de Potência}
+
+Avaliou-se a aderência à lei de potência por regressão linear log--log na CCDF ($\hat{\gamma}_{\text{CCDF}} = 1 - b$), estimador MLE discreto~\cite{clauset2009power} e ajuste não linear com corte exponencial para $k \ge 3$ (mediana da rede), resumidos na Tabela~\ref{tab:part3-powerlaw} e ilustrados na Figura~\ref{fig:part3-powerlaw}.
+
+\begin{table}
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \caption{Ajuste linear log--log na CCDF, MLE discreto e comparação com modelo de \textit{cutoff} exponencial.}
+  \label{tab:part3-powerlaw}
+  \begin{tabular}{rrrrrrr}
+    \toprule
+    $k_{\min}$ & Nós cauda & Inclinação ($b$) & $\hat{\gamma}_{\text{CCDF}}$ & $R^2$ & $\hat{\gamma}_{\text{MLE}} \pm \text{EP}$ & AIC \\
+    \midrule
+    1 & 4.158 ($100{,}0\%$) & $-1{,}8528$ & 2,8528 & 0,8543 & $1{,}4901 \pm 0{,}0076$ & $-149{,}27$ \\
+    \textbf{3} & \textbf{2.694 ($\mathbf{64{,}8\%}$)} & \textbf{$-2{,}1349$} & \textbf{3,1349} & \textbf{0,8839} & $\mathbf{2{,}0417 \pm 0{,}0201}$ & $\mathbf{-165{,}14}$ \\
+    5 & 1.590 ($38{,}2\%$) & $-2{,}3173$ & 3,3173 & 0,8922 & $2{,}1981 \pm 0{,}0300$ & $-169{,}64$ \\
+    10 & 735 ($17{,}7\%$) & $-2{,}7081$ & 3,7081 & 0,9065 & $2{,}5475 \pm 0{,}0571$ & $-172{,}82$ \\
+    15 & 438 ($10{,}5\%$) & $-3{,}0800$ & 4,0800 & 0,9185 & $2{,}8849 \pm 0{,}0901$ & $-170{,}90$ \\
+    \midrule
+    \multicolumn{7}{l}{\textit{Cutoff} exp.\ ($k \ge 3$): $b = -0{,}3013$, $c = -0{,}03216$ ($\kappa \approx 13{,}50$), $\mathbf{R^2 = 0{,}9905}$, $\mathbf{\text{AIC} = -320{,}84}$} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure*}
+  \centering
+  \includegraphics[width=0.92\textwidth]{../results/figures/part3_powerlaw.pdf}
+  \caption{Análise de cauda da distribuição de graus na LCC de \texttt{ca-GrQc}: (a)~PMF $P(k)$ log--log destacando picos discretos de cliques de coautoria ($k = 23, 34, 42, 45$); (b)~CCDF empírica comparada às retas de lei de potência pura ($k \ge 3$ e $k \ge 5$) e ao modelo com corte exponencial ($R^2 = 0{,}9905$).}
+  \label{fig:part3-powerlaw}
+  \Description{Figura de dois painéis em escala log-log. No painel (a), P(k) exibe picos discretos salientes em k=23 (44 nós), k=34 (37 nós), k=42 (19 nós) e k=45 (13 nós). No painel (b), a CCDF curva-se para baixo na cauda extrema, afastando-se das retas puras (R2=0,884 em k>=3) e ajustando-se quase perfeitamente à curva com cutoff exponencial (R2=0,9905).}
+\end{figure*}
+
+A Tabela~\ref{tab:part3-powerlaw} e a Figura~\ref{fig:part3-powerlaw} respondem de forma conclusiva à segunda questão: embora exiba cauda pesada heterogênea (para a mediana $k_{\min} = 3$, $\hat{\gamma}_{\text{CCDF}} = 3{,}1349$ com $R^2 = 0{,}8839$ e $\hat{\gamma}_{\text{MLE}} = 2{,}0417$), a distribuição \textbf{não segue uma lei de potência pura}. Três evidências quantitativas sustentam esse diagnóstico: (i)~a inclinação estimada deriva monotonicamente conforme se eleva o corte $k_{\min}$ ($\hat{\gamma}_{\text{CCDF}}$ varia de $2{,}85$ em $k \ge 1$ até $4{,}08$ em $k \ge 15$); (ii)~a cauda sofre truncamento finito em $k_{\max} = 81$ e curvatura côncava explicada pelo modelo de \textbf{lei de potência com corte exponencial (\textit{exponential cutoff})}, que alcança $R^2 = \mathbf{0{,}9905}$ ($\kappa \approx 13{,}50$, $\Delta\text{AIC} = \mathbf{155{,}70}$ superior ao ajuste linear puro em $k \ge 3$), traduzindo limites finitos de tempo e carreira para acumulação de coautores; e (iii)~a PMF e a CCDF exibem degraus discretos em $k = 23$ ($44$ autores), $k = 34$ ($37$ autores) e $k \in \{42, 45\}$ causados diretamente pelas cliques de artigos multi-autores.
+
+\subsection{Questão 3: Robustez a Falhas e Ataques}
+
+Removendo $r = \lfloor 0{,}05 \times 4.158 \rfloor = 207$ vértices da LCC ($3.951$ remanescentes, teto teórico $S_{\max} = 95{,}02\%$), avaliaram-se falhas aleatórias ($T = 30$, \texttt{seed=42}) e ataques direcionados por ranking fixo de \textit{degree} (corte $k \ge 23$) e \textit{betweenness} exato (corte $\ge 56.759{,}5$; calculado em $2{,}05~\text{s}$ no \texttt{igraph}). Os resultados estão na Tabela~\ref{tab:part3-robustness} e nas Figuras~\ref{fig:part3-boxplots} e~\ref{fig:part3-compare}.
+
+\begin{table*}
+  \centering
+  \footnotesize
+  \caption{Impacto da remoção de $5\%$ dos vértices da LCC ($r = 207$) sobre as métricas de robustez A--D ($S_{\max} = 95{,}02\%$).}
+  \label{tab:part3-robustness}
+  \begin{tabular}{lccccc}
+    \toprule
+    Cenário & A: LCC ($|V_{\text{LCC}}'|$) & $S = |V_{\text{LCC}}'|/n$ & B: Comp.\ conexas & C: $L_{\text{LCC}}'$ & D: Isolados ($f_{\text{iso}}$) \\
+    \midrule
+    Rede intacta ($0\%$) & $4.158$ & $100{,}00\%$ & $1$ & $6{,}049$ & $0{,}00\%$ ($0$) \\
+    Falha aleatória ($T=30$) & $3.860{,}7 \pm 17{,}1$ & $92{,}85\% \pm 0{,}41\%$ & $49{,}8 \pm 10{,}2$ & $6{,}112 \pm 0{,}036$ & $0{,}79\% \pm 0{,}21\%$ \\
+    Ataque \textit{Degree} fixo ($k \ge 23$) & $3.669$ & $88{,}24\%$ & $121$ & $7{,}193$ & $1{,}85\%$ ($73$) \\
+    Ataque \textit{Betweenness} exato & $3.096$ & $74{,}46\%$ & $334$ & $9{,}788$ & $4{,}99\%$ ($197$) \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\begin{figure*}
+  \centering
+  \includegraphics[width=0.90\textwidth]{../results/figures/part3_robustness_boxplots.pdf}
+  \caption{Distribuição das métricas A--D nas $T = 30$ repetições de remoção aleatória de $5\%$ ($r = 207$), exibindo média $\pm$ desvio padrão em contraste com os ataques direcionados por \textit{degree} e \textit{betweenness} exato.}
+  \label{fig:part3-boxplots}
+  \Description{Grade 2x2 de boxplots das 30 simulações aleatórias para as métricas A (tamanho da LCC), B (número de componentes), C (caminho médio na LCC) e D (fração de nós isolados), destacando com linhas horizontais os valores drasticamente piores obtidos pelo ataque por betweenness exato.}
+\end{figure*}
+
+\begin{figure*}
+  \centering
+  \includegraphics[width=0.85\textwidth]{../results/figures/part3_robustness_compare.pdf}
+  \caption{Comparação entre falhas aleatórias ($S_{\text{rand}}$) e ataques direcionados ($S_{\text{cent}}$) na LCC de \texttt{ca-GrQc}: (a)~curva progressiva de $0\%$ a $5\%$; (b)~fração sobrevivente $S$ e percentual relativo aos $3.951$ nós restantes em $5\%$.}
+  \label{fig:part3-compare}
+  \Description{Painel (a) com curvas de degradação progressiva de 0 a 5 por cento mostrando S_rand caindo suavemente para 92,85 por cento, ataque por grau descendo para 88,24 por cento e ataque por betweenness caindo acentuadamente até 74,46 por cento. Painel (b) com barras comparativas em 5 por cento.}
+\end{figure*}
+
+A leitura conjunta da Tabela~\ref{tab:part3-robustness} e das Figuras~\ref{fig:part3-boxplots} e~\ref{fig:part3-compare} demonstra o perfil clássico \textit{robust-yet-fragile}~\cite{albert2000error} com assimetria marcante entre as estratégias de ataque:
+\begin{itemize}
+  \item \textbf{Alta resiliência a falhas aleatórias:} a remoção aleatória de $5\%$ retém $S_{\text{rand}} = 92{,}85\% \pm 0{,}41\%$ (IC~95\% $[92{,}70\%; 93{,}00\%]$) — apenas $2{,}17$ pontos percentuais abaixo do teto teórico ($95{,}02\%$) — com distância média praticamente estável ($6{,}112$ contra $6{,}049$) e apenas $0{,}79\%$ de vértices isolados;
+  \item \textbf{Impacto moderado do ataque por \textit{degree}:} remover os $207$ autores mais conectados reduz a LCC a $3.669$ vértices ($S_{\text{cent}} = 88{,}24\%$; $92{,}86\%$ dos $3.951$ sobreviventes), gera $121$ componentes ($73$ isolados, $1{,}85\%$) e eleva $L_{\text{LCC}}'$ para $7{,}193$;
+  \item \textbf{Colapso sob ataque por \textit{betweenness} exato:} ao priorizar nós de intermediação, a LCC cai para apenas $3.096$ vértices ($S_{\text{cent}} = \mathbf{74{,}46\%}$; $78{,}36\%$ dos sobreviventes), fragmenta-se em $\mathbf{334}$ componentes com $\mathbf{197}$ nós isolados ($4{,}99\%$) e sofre salto de \textbf{$+61{,}8\%$} no caminho médio ($L_{\text{LCC}}' = \mathbf{9{,}788}$).
+\end{itemize}
+
+\subsection{Questão 4: Descoberta Mais Interessante}
+
+A descoberta estrutural mais reveladora deste estudo reside no \textbf{contraste acentuado entre centralidade de grau (\textit{degree}) e centralidade de intermediação (\textit{betweenness})}, cujos rankings dos $207$ vértices mais centrais ($5\%$ da LCC) possuem \textbf{apenas $31{,}9\%$ de sobreposição ($66 / 207$ vértices em comum)}, conectando diretamente os achados das Partes~I, II e III:
+\begin{enumerate}
+  \item \textbf{Hubs de grau aprisionados em cliques fechadas:} conforme visto na Parte~I e na Seção~7.2, a projeção unipartida de artigos multi-autores gera cliques hiperdensas — destacando-se a clique completa \textbf{$K_{44}$ no \textit{43-core}} (concentrando $27{,}72\%$ dos triângulos da LCC) e a clique \textbf{$K_{35}$ no \textit{34-core}}. Essas estruturas produzem os picos discretos em $k = 23, 34, 42\text{--}45$ e contribuem para o \textit{cutoff} exponencial ($R^2 = 0{,}9905$), inflando artificialmente o grau de autores cuja maioria de conexões é estritamente intra-consórcio (como o vértice $3.347$ da Figura~\ref{fig:graph-viz}a);
+  \item \textbf{Ineficiência relativa do ataque por grau:} ao remover os top $207$ por \textit{degree}, o ataque consome integralmente todos os $44$ nós do \textit{43-core} e todos os $35$ nós do \textit{34-core} ($79$ remoções concentradas em dois blocos internamente redundantes), preservando $88{,}24\%$ da LCC;
+  \item \textbf{Coesão global sustentada pelos pesquisadores-ponte:} em contrapartida, a conectividade entre subáreas depende criticamente de pesquisadores de alto \textit{betweenness} (como o vértice $2.128$ da Figura~\ref{fig:graph-viz}b) que atuam sobre as \textbf{$788$ pontes} e \textbf{$701$ pontos de articulação} revelados por Tarjan na Parte~II. O ataque por \textit{betweenness} exato atinge apenas $13$ nós do \textit{43-core} e $1$ do \textit{34-core}, mas desconecta os corredores inter-grupos, derrubando a LCC para $74{,}46\%$ ($3.096$ vértices), gerando $334$ componentes e elevando $L_{\text{LCC}}'$ para $9{,}788$.
+\end{enumerate}
+
+\subsection{Item Extra: Comparação com Modelos Clássicos}
+
+A Tabela~\ref{tab:part3-models} e a Figura~\ref{fig:part3-models} confrontam a LCC real de \texttt{ca-GrQc} com \textit{ensembles} equivalentes em número de vértices ($n = 4.158$) gerados pelos modelos Erd\H{o}s--Rényi (ER, $M=30$)~\cite{erdos1959random}, Barabási--Albert (BA, $m=3, M=10$)~\cite{barabasi1999emergence} e Watts--Strogatz (WS, $\text{nei}=3, p=0{,}05, M=10$)~\cite{watts1998collective}.
+
+\begin{table*}
+  \centering
+  \footnotesize
+  \caption{Item Extra — Comparação empírica da LCC real de \texttt{ca-GrQc} contra modelos clássicos ER, BA e WS ($n = 4.158$).}
+  \label{tab:part3-models}
+  \begin{tabular}{lccccccc}
+    \toprule
+    Rede / Modelo ($M$) & $|E|$ & $\langle k \rangle$ & $k_{\max}$ & $L$ & $C$ (\texttt{zero}) & Diâmetro & Triângulos \\
+    \midrule
+    Real (\texttt{ca-GrQc} LCC) & 13.422 & 6,46 & 81 & 6,0494 & 0,5569 & 17 & 47.779 \\
+    Erd\H{o}s--Rényi ($30$) & 13.422 & 6,46 & $17{,}9 \pm 1{,}2$ & $4{,}6789 \pm 0{,}0035$ & $0{,}0015 \pm 0{,}0003$ & $8{,}9 \pm 0{,}5$ & $44{,}5 \pm 6{,}6$ \\
+    Barabási--Albert ($m=3, 10$) & 12.468 & 6,00 & $140{,}2 \pm 18{,}6$ & $4{,}1405 \pm 0{,}0233$ & $0{,}0070 \pm 0{,}0007$ & $7{,}0 \pm 0{,}0$ & $296{,}1 \pm 24{,}2$ \\
+    Watts--Strogatz ($\text{nei}=3, p=0{,}05, 10$) & 12.474 & 6,00 & $9{,}6 \pm 0{,}5$ & $7{,}7191 \pm 0{,}0647$ & $0{,}4459 \pm 0{,}0035$ & $13{,}4 \pm 0{,}5$ & $9.146{,}7 \pm 74{,}2$ \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\begin{figure*}
+  \centering
+  \includegraphics[width=0.85\textwidth]{../results/figures/part3_models_compare.pdf}
+  \caption{Item Extra — Comparação estrutural com modelos teóricos ($n = 4.158$): (a)~CCDF log--log sobreposta entre rede real, ER, BA e WS; (b)~razão normalizada (Modelo / Rede Real) para $L$, $C$ e $k_{\max}$.}
+  \label{fig:part3-models}
+  \Description{À esquerda, curvas CCDF mostrando cauda estreita em WS e ER e cauda pesada na rede real e em BA (com queda mais abrupta da rede real em k=81 por cutoff exponencial). À direita, barras logarítmicas mostram que ER e BA subestimam C em mais de 75x, enquanto WS subestima k_máx em cerca de 8,4x.}
+\end{figure*}
+
+Como sintetizam a Tabela~\ref{tab:part3-models} e a Figura~\ref{fig:part3-models}, nenhum dos três modelos clássicos reproduz isoladamente o conjunto completo de assinaturas de \texttt{ca-GrQc}: o modelo ER exibe grau homogêneo ($k_{\max} = 17{,}9$) e clusterização residual ($C = 0{,}0015$, apenas $44{,}5$ triângulos); o modelo BA captura ligação preferencial e cauda longa ($k_{\max} = 140{,}2$), mas gera caminhos curtos demais ($L = 4{,}14$) e clusterização quase nula ($C = 0{,}0070$, $80\times$ inferior ao real); e o modelo WS aproxima bem a alta clusterização local ($C = 0{,}4459$, $9.146{,}7$ triângulos) e a escala de caminhos ($L = 7{,}72$), porém falha em gerar \textit{hubs} ($k_{\max} = 9{,}6$). A rede real de colaboração científica combina, portanto, \textbf{crescimento com ligação preferencial truncada} e \textbf{fechamento triádico forte induzido pela estrutura bipartida autor--artigo}.
+
+\section{Discussão Crítica}
+
+O cruzamento das três etapas revela que métricas agregadas padrão — como grau médio e mesmo o ranking simples de grau — podem ocultar a arquitetura crítica de redes de coautoria. Três limitações metodológicas inerentes ao dado e ao protocolo merecem registro explícito:
+\begin{enumerate}
+  \item \textbf{Projeção unipartida sem ponderação:} em \texttt{ca-GrQc}, dois autores recebem uma aresta de mesmo peso unitário independentemente de terem coassinado dez artigos a dois ou um único artigo com quarenta coautores. Isso superdimensiona o grau dentro de cliques grandes (como $K_{44}$ e $K_{35}$) e justifica tanto o uso didático/comparativo de $w = 1$ em Dijkstra/Bellman-Ford/Floyd-Warshall quanto a validação complementar de AGM com peso topológico derivado $w(u,v) = \deg(u) + \deg(v)$;
+  \item \textbf{Agregação temporal estática (1993--2003):} o grafo representa um retrato acumulado de uma década de submissões no arXiv GR-QC, não permitindo acompanhar a dinâmica evolutiva de densificação e encolhimento do diâmetro descrita na literatura~\cite{leskovec2007graph};
+  \item \textbf{Ataques estáticos vs.\ adaptativos:} o ranking fixo pré-calculado na rede intacta já demonstrou a superioridade destrutiva do \textit{betweenness} sobre o \textit{degree} ($S = 74{,}46\%$ vs.\ $88{,}24\%$); sob recálculo adaptativo a cada remoção, o colapso pelos nós-ponte tenderia a ser ainda mais pronunciado.
+\end{enumerate}
+
+\section{Conclusão}
+
+Este trabalho conduziu uma análise exata, estatisticamente rigorosa e totalmente reprodutível (\texttt{seed=42}) da rede de colaboração científica SNAP \texttt{ca-GrQc} (\textbf{G43}, $5.242$ vértices e $14.484$ arestas simples após limpeza de $12$ auto-loops; LCC com $4.158$ vértices e $13.422$ arestas). Na Parte~I, observou-se esparsidade global aliada a clusterização extremamente elevada ($C = 0{,}5569$, $47.779$ triângulos na LCC) e presença de cliques completas de grande porte ($K_{44}$ no \textit{43-core}). Na Parte~II, benchmarks em Python puro confirmaram escalonamento compatível com as classes teóricas ($2{,}34~\text{ms}$ no BFS até $1.929{,}58~\text{ms}$ no Floyd-Warshall em \texttt{sub400}), identificaram $788$ pontes e $701$ articulações via Tarjan e validaram Prim e Kruskal em pesos unitários e derivados. Por fim, a Parte~III demonstrou regime \textit{small-world} acentuado ($\sigma_{\text{SW}} = 284{,}67$), distribuição de graus de cauda pesada com corte exponencial ($R^2 = 0{,}9905$) e fragilidade estrutural seletiva: a rede resiste bem a falhas aleatórias de $5\%$ ($S_{\text{rand}} = 92{,}85\%$), mas sofre fragmentação severa quando removidos os pesquisadores-ponte de alto \textit{betweenness} ($S_{\text{cent}} = 74{,}46\%$, $334$ componentes e $L_{\text{LCC}}' = 9{,}788$).
+
+\FloatBarrier
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\end{document}

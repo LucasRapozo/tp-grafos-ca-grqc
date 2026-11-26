@@ -1,0 +1,800 @@
+{
+  "metadata": {
+    "seed": 42,
+    "codigo_matricula_grafo": "G43",
+    "dataset": "ca-GrQc (LCC)",
+    "arquivo_entrada": "data/processed/graph_lcc.csv",
+    "biblioteca_principal": "python-igraph 1.0.0",
+    "tempo_total_segundos": 196.920538458
+  },
+  "small_world": {
+    "implementacao_manual": true,
+    "num_realizacoes_er": 30,
+    "parametros_referencia": {
+      "n": 4158,
+      "m": 13422,
+      "grau_medio": 6.455988455988456
+    },
+    "rede_real": {
+      "L_real": 6.049380016182999,
+      "C_real": 0.5568782161697932,
+      "C_global_real": 0.6288944756689877
+    },
+    "redes_aleatorias_er": {
+      "L_random": {
+        "n": 30,
+        "media": 4.6788976343699495,
+        "desvio_padrao": 0.0035223445563455098,
+        "mediana": 4.678717707246734,
+        "q1": 4.677455606225169,
+        "q3": 4.681041710027199,
+        "iqr": 0.0035861038020303937,
+        "minimo": 4.6719275036057315,
+        "maximo": 4.686546252463479,
+        "margem_erro_95": 0.0012604548116264287,
+        "ic_95": [
+          4.677637179558323,
+          4.680158089181576
+        ]
+      },
+      "C_random": {
+        "n": 30,
+        "media": 0.0015130270941702355,
+        "desvio_padrao": 0.00025979280942847857,
+        "mediana": 0.001462459856662832,
+        "q1": 0.0013814072932038287,
+        "q3": 0.0016426167270216993,
+        "iqr": 0.0002612094338178706,
+        "minimo": 0.0008840879872625895,
+        "maximo": 0.0022020140887384736,
+        "margem_erro_95": 9.296566290772409e-05,
+        "ic_95": [
+          0.0014200614312625114,
+          0.0016059927570779597
+        ]
+      },
+      "transitividade_global_media": 0.0015404058150414316,
+      "lcc_tamanho_min": 4146,
+      "lcc_tamanho_max": 4155,
+      "num_realizacoes_com_isolados": 30,
+      "observacao_metodologica": "Em todas as 30 realizações Erdős-Rényi G(4158, 13422), L_random foi calculado sobre a maior componente conexa (LCC) de cada réplica para contornar vértices isolados (30/30 réplicas apresentaram 1 a 12 nós isolados; menor LCC=4146/4158), enquanto C_random utilizou mode='zero' sobre todos os n vértices."
+    },
+    "comparacao_manual": {
+      "lambda_L_sobre_L_rand": 1.2929071095178162,
+      "gamma_C_sobre_C_rand": 368.0556801100728,
+      "sigma_sw_manual": 284.6729493562283,
+      "razao_transitividade_global": 408.2654515635366,
+      "L_er_analitico_lnN_sobre_lnk": 4.467964121399928,
+      "C_er_analitico_k_sobre_n": 0.001552666776332,
+      "e_small_world": true,
+      "interpretacao": "A rede ca-GrQc apresenta forte regime Small-World: L(G) = 6.0494 é próximo de L_random = 4.6789 (lambda = 1.293), enquanto C(G) = 0.5569 é 368.1x superior ao modelo aleatório equivalente (C_random = 0.00151), resultando em sigma_SW = 284.67 >> 1."
+    },
+    "tempo_segundos": 69.67171182599941
+  },
+  "power_law": {
+    "criterio_ajuste_principal": "k_min = 3 (mediana da LCC; 2694 vértices = 64.8% da cauda), complementado por k_min = 5 e cutoff exponencial",
+    "ajustes": {
+      "k_min_1": {
+        "k_min": 1,
+        "num_vertices_cauda": 4158,
+        "percentual_vertices_cauda": 100.0,
+        "num_pontos_distintos_ccdf": 65,
+        "inclinacao_ccdf": -1.8528298071196794,
+        "intercepto_log10": 0.9914642175403003,
+        "gamma_ccdf": 2.8528298071196794,
+        "r2": 0.8543386908186233,
+        "erro_padrao_inclinacao": 0.09638785620305935,
+        "p_value": 4.774654713331817e-28,
+        "gamma_mle": 1.4901239216345994,
+        "erro_padrao_mle": 0.007600876170326203,
+        "aic_log10_ccdf": -149.26502100394157
+      },
+      "k_min_3": {
+        "k_min": 3,
+        "num_vertices_cauda": 2694,
+        "percentual_vertices_cauda": 64.7907647907648,
+        "num_pontos_distintos_ccdf": 63,
+        "inclinacao_ccdf": -2.1349141468415946,
+        "intercepto_log10": 1.4246654614589762,
+        "gamma_ccdf": 3.1349141468415946,
+        "r2": 0.8839264273065144,
+        "erro_padrao_inclinacao": 0.09905447815224723,
+        "p_value": 3.2192430876027414e-30,
+        "gamma_mle": 2.041730128856257,
+        "erro_padrao_mle": 0.020070418545252516,
+        "aic_log10_ccdf": -165.13984981445495
+      },
+      "k_min_5": {
+        "k_min": 5,
+        "num_vertices_cauda": 1590,
+        "percentual_vertices_cauda": 38.23953823953824,
+        "num_pontos_distintos_ccdf": 61,
+        "inclinacao_ccdf": -2.3172655885064795,
+        "intercepto_log10": 1.7119199230257538,
+        "gamma_ccdf": 3.3172655885064795,
+        "r2": 0.8922224406032593,
+        "erro_padrao_inclinacao": 0.10485216636800418,
+        "p_value": 3.1489629538539797e-30,
+        "gamma_mle": 2.1981094977071987,
+        "erro_padrao_mle": 0.0300467808057712,
+        "aic_log10_ccdf": -169.642498513336
+      },
+      "k_min_10": {
+        "k_min": 10,
+        "num_vertices_cauda": 735,
+        "percentual_vertices_cauda": 17.67676767676768,
+        "num_pontos_distintos_ccdf": 56,
+        "inclinacao_ccdf": -2.708140997715251,
+        "intercepto_log10": 2.3433777190703777,
+        "gamma_ccdf": 3.708140997715251,
+        "r2": 0.9065475623474447,
+        "erro_padrao_inclinacao": 0.11832442749397185,
+        "p_value": 1.8204910068682343e-29,
+        "gamma_mle": 2.547507410410345,
+        "erro_padrao_mle": 0.05708067074906507,
+        "aic_log10_ccdf": -172.81551608917317
+      },
+      "k_min_15": {
+        "k_min": 15,
+        "num_vertices_cauda": 438,
+        "percentual_vertices_cauda": 10.533910533910534,
+        "num_pontos_distintos_ccdf": 51,
+        "inclinacao_ccdf": -3.0800464870975737,
+        "intercepto_log10": 2.959919701962349,
+        "gamma_ccdf": 4.080046487097574,
+        "r2": 0.9184761436124863,
+        "erro_padrao_inclinacao": 0.13108942204611373,
+        "p_value": 2.505043339510265e-28,
+        "gamma_mle": 2.8849120149462375,
+        "erro_padrao_mle": 0.09006457987548537,
+        "aic_log10_ccdf": -170.90364445741383
+      }
+    },
+    "ajuste_cutoff_exponencial": {
+      "k_min": 3,
+      "modelo": "log10(P(K >= k)) = a + b*log10(k) + c*k (lei de potência com cutoff exponencial)",
+      "intercepto_a": -0.08470018881481917,
+      "inclinacao_b": -0.3012690110092672,
+      "gamma_truncado_aprox": 1.3012690110092673,
+      "coef_exponencial_c": -0.032159162855922095,
+      "escala_cutoff_kappa": 13.504533182314374,
+      "r2": 0.990501769947595,
+      "aic_log10_ccdf": -320.8363321000944,
+      "delta_aic_vs_linear_puro_k3": 155.69648228563946
+    },
+    "picos_cliques_coautoria": {
+      "k_23_autores": 44,
+      "k_34_autores": 37,
+      "k_42_autores": 19,
+      "k_45_autores": 13,
+      "num_vertices_k_core_maximo": 44,
+      "k_core_maximo": 43,
+      "grau_maximo_observado": 81
+    },
+    "conclusao": "A rede não segue uma lei de potência pura: embora a cauda possua forte heterogeneidade e cauda pesada (em k >= 3, gamma_CCDF = 3.1349, R² = 0.8839, gamma_MLE = 2.0417), há truncamento finito em k_máx = 81, curvatura côncava bem modelada por cutoff exponencial (R² = 0.9905, kappa ≈ 13.5, ΔAIC = 155.7) e picos discretos nos graus 23, 34 e 42–45 causados por artigos multi-autores (incluindo a clique completa K_44 do 43-core).",
+    "tempo_segundos": 0.035650052999699255
+  },
+  "robustez": {
+    "parametros": {
+      "fracao_remocao": 0.05,
+      "r_removidos": 207,
+      "n_original": 4158,
+      "n_restante": 3951,
+      "T_repeticoes_aleatorias": 30,
+      "seed": 42,
+      "tempo_betweenness_exato_segundos": 2.048372534000009
+    },
+    "baseline_intacto": {
+      "metrica_A_tamanho_lcc": 4158,
+      "S_fracao_original": 1.0,
+      "metrica_B_num_componentes": 1,
+      "metrica_C_distancia_media_lcc": 6.049380016182999,
+      "num_nos_isolados": 0,
+      "metrica_D_fracao_isolados": 0.0
+    },
+    "remocao_aleatoria": {
+      "metrica_A_tamanho_lcc": {
+        "n": 30,
+        "media": 3860.733333333333,
+        "desvio_padrao": 17.12012998124467,
+        "mediana": 3859.0,
+        "q1": 3845.25,
+        "q3": 3875.75,
+        "iqr": 30.5,
+        "minimo": 3835.0,
+        "maximo": 3892.0,
+        "margem_erro_95": 6.126359833723492,
+        "ic_95": [
+          3854.6069734996095,
+          3866.859693167057
+        ],
+        "amostras": [
+          3860,
+          3876,
+          3877,
+          3859,
+          3875,
+          3843,
+          3838,
+          3858,
+          3853,
+          3892,
+          3861,
+          3844,
+          3849,
+          3876,
+          3878,
+          3891,
+          3885,
+          3836,
+          3839,
+          3867,
+          3858,
+          3875,
+          3835,
+          3835,
+          3852,
+          3844,
+          3869,
+          3880,
+          3858,
+          3859
+        ]
+      },
+      "S_rand_fracao_original": {
+        "n": 30,
+        "media": 0.9285072951739617,
+        "desvio_padrao": 0.004117395377884729,
+        "mediana": 0.9280904280904281,
+        "q1": 0.9247835497835497,
+        "q3": 0.9321188071188071,
+        "iqr": 0.007335257335257417,
+        "minimo": 0.9223184223184223,
+        "maximo": 0.936026936026936,
+        "margem_erro_95": 0.0014733910134015161,
+        "ic_95": [
+          0.9270339041605602,
+          0.9299806861873632
+        ],
+        "amostras": [
+          0.9283309283309283,
+          0.9321789321789322,
+          0.9324194324194324,
+          0.9280904280904281,
+          0.931938431938432,
+          0.9242424242424242,
+          0.923039923039923,
+          0.9278499278499278,
+          0.9266474266474266,
+          0.936026936026936,
+          0.9285714285714286,
+          0.9244829244829245,
+          0.9256854256854257,
+          0.9321789321789322,
+          0.9326599326599326,
+          0.9357864357864358,
+          0.9343434343434344,
+          0.9225589225589226,
+          0.9232804232804233,
+          0.93001443001443,
+          0.9278499278499278,
+          0.931938431938432,
+          0.9223184223184223,
+          0.9223184223184223,
+          0.9264069264069265,
+          0.9244829244829245,
+          0.9304954304954305,
+          0.9331409331409332,
+          0.9278499278499278,
+          0.9280904280904281
+        ]
+      },
+      "metrica_B_num_componentes": {
+        "n": 30,
+        "media": 49.8,
+        "desvio_padrao": 10.226402610147304,
+        "mediana": 48.0,
+        "q1": 41.5,
+        "q3": 59.75,
+        "iqr": 18.25,
+        "minimo": 32.0,
+        "maximo": 65.0,
+        "margem_erro_95": 3.659471175915493,
+        "ic_95": [
+          46.140528824084505,
+          53.45947117591549
+        ],
+        "amostras": [
+          43,
+          43,
+          41,
+          41,
+          45,
+          64,
+          32,
+          50,
+          56,
+          33,
+          55,
+          63,
+          54,
+          46,
+          40,
+          36,
+          36,
+          63,
+          64,
+          47,
+          51,
+          40,
+          60,
+          65,
+          59,
+          62,
+          48,
+          48,
+          62,
+          47
+        ]
+      },
+      "metrica_C_distancia_media_lcc": {
+        "n": 30,
+        "media": 6.11176979586075,
+        "desvio_padrao": 0.03627473785336213,
+        "mediana": 6.106597972086215,
+        "q1": 6.098022437663552,
+        "q3": 6.133109707617166,
+        "iqr": 0.035087269953614,
+        "minimo": 6.018858504919666,
+        "maximo": 6.188411602433053,
+        "margem_erro_95": 0.012980748230717005,
+        "ic_95": [
+          6.098789047630033,
+          6.124750544091468
+        ],
+        "amostras": [
+          6.044237614244072,
+          6.129869569559572,
+          6.125346537078103,
+          6.107663328278263,
+          6.174814528619248,
+          6.144866922057764,
+          6.018858504919666,
+          6.125157372435755,
+          6.098964165695757,
+          6.105954051606165,
+          6.169771314849035,
+          6.157126096260536,
+          6.134189753636363,
+          6.135712773394587,
+          6.111610065203831,
+          6.104261828925627,
+          6.0767313878539415,
+          6.096848765486648,
+          6.188411602433053,
+          6.089787557336803,
+          6.103767624133536,
+          6.097708528319483,
+          6.057961735354908,
+          6.1059166627560035,
+          6.135154710257184,
+          6.107241892566265,
+          6.112125309683233,
+          6.104973648751007,
+          6.103910900757014,
+          6.084149123369109
+        ]
+      },
+      "metrica_D_fracao_isolados": {
+        "n": 30,
+        "media": 0.007854551590314689,
+        "desvio_padrao": 0.0021107817560966115,
+        "mediana": 0.008099215388509239,
+        "q1": 0.005884586180713743,
+        "q3": 0.009807643634522904,
+        "iqr": 0.003923057453809161,
+        "minimo": 0.0037965072133637054,
+        "maximo": 0.01164262212098203,
+        "margem_erro_95": 0.0007553335507658614,
+        "ic_95": [
+          0.007099218039548828,
+          0.008609885141080551
+        ],
+        "amostras": [
+          0.005315110098709187,
+          0.007086813464945584,
+          0.005821311060491015,
+          0.005062009617818274,
+          0.008352315869400152,
+          0.010124019235636548,
+          0.0037965072133637054,
+          0.007339913945836497,
+          0.009111617312072893,
+          0.005062009617818274,
+          0.008352315869400152,
+          0.010377119716527461,
+          0.008352315869400152,
+          0.008352315869400152,
+          0.005568210579600101,
+          0.006327512022272842,
+          0.00480890913692736,
+          0.010630220197418374,
+          0.010124019235636548,
+          0.007846114907618324,
+          0.007846114907618324,
+          0.006074411541381929,
+          0.00961781827385472,
+          0.010630220197418374,
+          0.009870918754745633,
+          0.010124019235636548,
+          0.007846114907618324,
+          0.008352315869400152,
+          0.01164262212098203,
+          0.005821311060491015
+        ],
+        "contagens_isolados": [
+          21,
+          28,
+          23,
+          20,
+          33,
+          40,
+          15,
+          29,
+          36,
+          20,
+          33,
+          41,
+          33,
+          33,
+          22,
+          25,
+          19,
+          42,
+          40,
+          31,
+          31,
+          24,
+          38,
+          42,
+          39,
+          40,
+          31,
+          33,
+          46,
+          23
+        ]
+      }
+    },
+    "ataque_direcionado": {
+      "degree_fixo": {
+        "metrica_A_tamanho_lcc": 3669,
+        "S_fracao_original": 0.8823953823953824,
+        "S_fracao_restante": 0.9286256643887624,
+        "metrica_B_num_componentes": 121,
+        "metrica_C_distancia_media_lcc": 7.192893210912972,
+        "num_nos_isolados": 73,
+        "metrica_D_fracao_isolados": 0.018476335105036698,
+        "grau_corte_top_r": 23,
+        "vertices_no_k_core_maximo_removidos": 44,
+        "vertices_no_34_core_removidos": 35,
+        "top10_removidos": [
+          3347,
+          3387,
+          1923,
+          3613,
+          1064,
+          1553,
+          3418,
+          2753,
+          436,
+          3074
+        ]
+      },
+      "betweenness_exato_fixo": {
+        "metrica_A_tamanho_lcc": 3096,
+        "S_fracao_original": 0.7445887445887446,
+        "S_fracao_restante": 0.7835990888382688,
+        "metrica_B_num_componentes": 334,
+        "metrica_C_distancia_media_lcc": 9.787601908554683,
+        "num_nos_isolados": 197,
+        "metrica_D_fracao_isolados": 0.04986079473551,
+        "betweenness_corte_top_r": 56759.5236866936,
+        "vertices_no_k_core_maximo_removidos": 13,
+        "vertices_no_34_core_removidos": 1,
+        "top10_removidos": [
+          2128,
+          1524,
+          2220,
+          1231,
+          2138,
+          816,
+          2204,
+          432,
+          2173,
+          2753
+        ]
+      },
+      "sobreposicao_rankings": {
+        "intersecao_top_r": 66,
+        "percentual_intersecao": 31.884057971014492,
+        "analise_comparativa": "A sobreposição entre os top 207 vértices por degree e betweenness é de 66/207 (31.9%). O ranking por degree consome 44 nós do 43-core (clique K_44) e 35 nós do 34-core (reduzindo a LCC para 3669 nós, S=88.24%), enquanto o ataque por betweenness atinge apenas 13 nós do 43-core e prioriza pontes estruturais entre grupos de pesquisa, derrubando a LCC para 3096 nós (S=74.46%) e fragmentando a rede em 334 componentes."
+      }
+    },
+    "curva_progressiva_0_a_5_porcento": [
+      {
+        "fracao_removida": 0.0,
+        "num_removidos": 0,
+        "S_rand_media": 1.0,
+        "S_rand_desvio_padrao": 0.0,
+        "S_cent_degree": 1.0,
+        "S_cent_betweenness": 1.0
+      },
+      {
+        "fracao_removida": 0.01,
+        "num_removidos": 41,
+        "S_rand_media": 0.9858104858104858,
+        "S_rand_desvio_padrao": 0.002210546007739429,
+        "S_cent_degree": 0.9788359788359788,
+        "S_cent_betweenness": 0.9521404521404522
+      },
+      {
+        "fracao_removida": 0.02,
+        "num_removidos": 83,
+        "S_rand_media": 0.971180054513388,
+        "S_rand_desvio_padrao": 0.003301854645349723,
+        "S_cent_degree": 0.9514189514189514,
+        "S_cent_betweenness": 0.9102934102934103
+      },
+      {
+        "fracao_removida": 0.03,
+        "num_removidos": 124,
+        "S_rand_media": 0.9572390572390572,
+        "S_rand_desvio_padrao": 0.004116652553393799,
+        "S_cent_degree": 0.9437229437229437,
+        "S_cent_betweenness": 0.8571428571428571
+      },
+      {
+        "fracao_removida": 0.04,
+        "num_removidos": 166,
+        "S_rand_media": 0.9426807760141093,
+        "S_rand_desvio_padrao": 0.0035930076102355444,
+        "S_cent_degree": 0.9090909090909091,
+        "S_cent_betweenness": 0.8155363155363156
+      },
+      {
+        "fracao_removida": 0.05,
+        "num_removidos": 207,
+        "S_rand_media": 0.9285072951739617,
+        "S_rand_desvio_padrao": 0.004117395377884729,
+        "S_cent_degree": 0.8823953823953824,
+        "S_cent_betweenness": 0.7445887445887446
+      }
+    ],
+    "tempo_segundos": 31.142559081999934
+  },
+  "comparacao_modelos_extra": {
+    "real": {
+      "modelo": "Rede Real (ca-GrQc LCC)",
+      "n_realizacoes": 1,
+      "num_vertices": {
+        "media": 4158.0,
+        "desvio_padrao": 0.0
+      },
+      "num_arestas": {
+        "media": 13422.0,
+        "desvio_padrao": 0.0
+      },
+      "grau_medio": {
+        "media": 6.455988455988456,
+        "desvio_padrao": 0.0
+      },
+      "grau_maximo": {
+        "media": 81.0,
+        "desvio_padrao": 0.0
+      },
+      "comprimento_medio_caminhos": {
+        "media": 6.049380016182999,
+        "desvio_padrao": 0.0
+      },
+      "coeficiente_clusterizacao_medio": {
+        "media": 0.5568782161697932,
+        "desvio_padrao": 0.0
+      },
+      "transitividade_global": {
+        "media": 0.6288944756689877,
+        "desvio_padrao": 0.0
+      },
+      "diametro": {
+        "media": 17.0,
+        "desvio_padrao": 0.0
+      },
+      "numero_triangulos": {
+        "media": 47779.0,
+        "desvio_padrao": 0.0
+      }
+    },
+    "erdos_renyi": {
+      "modelo": "Erdős-Rényi G(4158, 13422)",
+      "n_realizacoes": 30,
+      "num_vertices": {
+        "media": 4158.0,
+        "desvio_padrao": 0.0
+      },
+      "num_arestas": {
+        "media": 13422.0,
+        "desvio_padrao": 0.0
+      },
+      "grau_medio": {
+        "media": 6.455988455988456,
+        "desvio_padrao": 0.0
+      },
+      "grau_maximo": {
+        "media": 17.9,
+        "desvio_padrao": 1.241522980192001
+      },
+      "comprimento_medio_caminhos": {
+        "media": 4.6788976343699495,
+        "desvio_padrao": 0.0035223445563455098
+      },
+      "coeficiente_clusterizacao_medio": {
+        "media": 0.0015130270941702355,
+        "desvio_padrao": 0.00025979280942847857
+      },
+      "transitividade_global": {
+        "media": 0.0015404058150414316,
+        "desvio_padrao": 0.00023050331793367652
+      },
+      "diametro": {
+        "media": 8.866666666666667,
+        "desvio_padrao": 0.507416263404925
+      },
+      "numero_triangulos": {
+        "media": 44.46666666666667,
+        "desvio_padrao": 6.642254152762077
+      }
+    },
+    "barabasi_albert": {
+      "modelo": "Barabási-Albert (BA, m=3)",
+      "n_realizacoes": 10,
+      "num_vertices": {
+        "media": 4158.0,
+        "desvio_padrao": 0.0
+      },
+      "num_arestas": {
+        "media": 12468.0,
+        "desvio_padrao": 0.0
+      },
+      "grau_medio": {
+        "media": 5.997113997113997,
+        "desvio_padrao": 0.0
+      },
+      "grau_maximo": {
+        "media": 140.2,
+        "desvio_padrao": 18.569987734095154
+      },
+      "comprimento_medio_caminhos": {
+        "media": 4.140457868025825,
+        "desvio_padrao": 0.02326861357523372
+      },
+      "coeficiente_clusterizacao_medio": {
+        "media": 0.006995531143493251,
+        "desvio_padrao": 0.0007011702532764341
+      },
+      "transitividade_global": {
+        "media": 0.005681166557004708,
+        "desvio_padrao": 0.0003512689962563275
+      },
+      "diametro": {
+        "media": 7.0,
+        "desvio_padrao": 0.0
+      },
+      "numero_triangulos": {
+        "media": 296.1,
+        "desvio_padrao": 24.223267051879414
+      }
+    },
+    "watts_strogatz": {
+      "modelo": "Watts-Strogatz (WS, nei=3, p=0.05)",
+      "n_realizacoes": 10,
+      "num_vertices": {
+        "media": 4158.0,
+        "desvio_padrao": 0.0
+      },
+      "num_arestas": {
+        "media": 12474.0,
+        "desvio_padrao": 0.0
+      },
+      "grau_medio": {
+        "media": 6.0,
+        "desvio_padrao": 0.0
+      },
+      "grau_maximo": {
+        "media": 9.6,
+        "desvio_padrao": 0.5163977794943222
+      },
+      "comprimento_medio_caminhos": {
+        "media": 7.719097084456719,
+        "desvio_padrao": 0.06466598409414129
+      },
+      "coeficiente_clusterizacao_medio": {
+        "media": 0.4458686067019305,
+        "desvio_padrao": 0.003530812214208699
+      },
+      "transitividade_global": {
+        "media": 0.4315708043109002,
+        "desvio_padrao": 0.0036569640067884127
+      },
+      "diametro": {
+        "media": 13.4,
+        "desvio_padrao": 0.5163977794943222
+      },
+      "numero_triangulos": {
+        "media": 9146.7,
+        "desvio_padrao": 74.23094592778226
+      }
+    },
+    "sintese_comparativa": "Nenhum dos três modelos isoladamente explica toda a topologia de ca-GrQc: ER gera baixa clusterização (C ≈ 0.0015) e graus estreitos (k_máx ≈ 17.9); BA (m=3) captura cauda pesada e hubs (k_máx ≈ 140.2), mas subestima drasticamente a clusterização (C ≈ 0.0070 vs 0.5569) e encurta L; WS (nei=3, p=0.05) aproxima a alta clusterização (C ≈ 0.45) e caminho curto (L ≈ 7.72), porém não forma hubs (k_máx ≈ 9.6 vs 81).",
+    "tempo_segundos": 43.03934479000054
+  },
+  "figuras_geradas": {
+    "power_law": {
+      "png": "results/figures/part3_powerlaw.png",
+      "pdf": "results/figures/part3_powerlaw.pdf"
+    },
+    "robustness_boxplots": {
+      "png": "results/figures/part3_robustness_boxplots.png",
+      "pdf": "results/figures/part3_robustness_boxplots.pdf"
+    },
+    "robustness_compare": {
+      "png": "results/figures/part3_robustness_compare.png",
+      "pdf": "results/figures/part3_robustness_compare.pdf"
+    },
+    "models_compare": {
+      "png": "results/figures/part3_models_compare.png",
+      "pdf": "results/figures/part3_models_compare.pdf"
+    }
+  },
+  "tabela_status": [
+    {
+      "analise": "1. Propriedade Small-World (implementação manual)",
+      "chave_json": "small_world",
+      "valor_resumo": "lambda=1.293, gamma=368.06x, sigma_SW=284.67",
+      "computado": true,
+      "status": "Computado",
+      "justificativa": "Comparação manual sem nx.sigma/nx.omega contra M=30 grafos ER equivalentes."
+    },
+    {
+      "analise": "2. Lei de Potência e Cutoff (PMF + CCDF log-log)",
+      "chave_json": "power_law",
+      "valor_resumo": "k>=3: gamma_CCDF=3.1349 (R²=0.8839); cutoff R²=0.9905",
+      "computado": true,
+      "status": "Computado",
+      "justificativa": "Inclui ajustes lineares para k_min in {1,3,5,10,15}, MLE e ajuste com cutoff exponencial."
+    },
+    {
+      "analise": "3. Robustez — Falhas aleatórias 5% (T=30, r=207)",
+      "chave_json": "robustez.remocao_aleatoria",
+      "valor_resumo": "S_rand=92.85%±0.41%, B=49.8, L=6.112",
+      "computado": true,
+      "status": "Computado",
+      "justificativa": "T=30 repetições aleatórias com seed=42 medindo métricas A, B, C e D."
+    },
+    {
+      "analise": "4. Robustez — Ataque direcionado 5% (Degree e Betweenness exato, r=207)",
+      "chave_json": "robustez.ataque_direcionado",
+      "valor_resumo": "Degree S=88.24% (B=121); Betweenness S=74.46% (B=334)",
+      "computado": true,
+      "status": "Computado",
+      "justificativa": "Ranking fixo top r por degree e betweenness exato no igraph + curva 0%..5%."
+    },
+    {
+      "analise": "Extra. Comparação com modelos ER, Barabási-Albert e Watts-Strogatz",
+      "chave_json": "comparacao_modelos_extra",
+      "valor_resumo": "ER (L=4.68, C=0.0015); BA (L=4.14, C=0.0070); WS (L=7.72, C=0.4459)",
+      "computado": true,
+      "status": "Computado",
+      "justificativa": "Ensembles equivalentes em vértices (M=30 ER; M=10 BA m=3 e WS nei=3, p=0.05)."
+    }
+  ]
+}
